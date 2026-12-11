@@ -1,3 +1,16 @@
+# Dynamic Pricing Demo
+
+A Flask application trains a linear regression model and presents a price estimate through a web form.
+
+Trace the form submission into the pricing handler and compare the input fields with the model training code.
+
+## Start here
+
+- [api.py](api.py)
+- [templates/index.html](templates/index.html)
+- [templates/result.html](templates/result.html)
+
+
 Dynamic Pricing Prediction API
 Welcome to the Dynamic Pricing Prediction API! This Flask-based web application provides a simple API for predicting dynamic prices based on historical pricing data. The underlying machine learning model is a Linear Regression model trained on historical product prices and user interaction history.
 
