@@ -1,45 +1,24 @@
-Dynamic Pricing Prediction API
-Welcome to the Dynamic Pricing Prediction API! This Flask-based web application provides a simple API for predicting dynamic prices based on historical pricing data. The underlying machine learning model is a Linear Regression model trained on historical product prices and user interaction history.
+# Dynamic pricing prediction API with Flask and scikit-learn
 
-#Getting Started
-To use the Dynamic Pricing Prediction API, follow these steps:
+This Python example shows how to serve a linear regression prediction over HTTP. At startup, the application fits a model to five synthetic pricing records embedded in [api.py](api.py). Each record contains a numeric product ID, a user-history value and a price. The dataset is small enough to inspect alongside the endpoint.
 
-#Install Dependencies:
+## Run locally
 
-bash
-Copy code
-pip install -r requirements.txt
-#Run the Application:
+Use Python 3.12 and a virtual environment. From the repository root:
 
-bash
-Copy code
-python app.py
-The API will be accessible at http://127.0.0.1:5000/.
+```sh
+python -m pip install -r requirements.txt
+python -m flask --app api run
+```
 
-#API Usage
-Predict Dynamic Price
-Endpoint: /api/dynamic_price
-Method: GET
-Parameters:
-product_id (integer): The ID of the product for which you want to predict the dynamic price.
-user_history (integer): The user interaction history for the specified product.
-Example Request
-bash
-Copy code
-curl -X GET "http://127.0.0.1:5000/api/dynamic_price?product_id=3&user_history=8"
-Example Response
-json
-Copy code
-{
-  "message": "Predicted dynamic price for Product 3: $27.50"
-}
-##Machine Learning Model
-The machine learning model used for dynamic price prediction is a Linear Regression model. It has been trained on historical pricing data, considering the product_id and user_history as features to predict the product's price.
+Open [the example prediction](http://127.0.0.1:5000/api/dynamic_price?product_id=3&user_history=8) in a browser. The route takes two integers, `product_id` and `user_history`. Its response for this example is:
 
-#Contributing
-If you'd like to contribute to the development of this project, please follow the contribution guidelines.
+```json
+{"message":"Predicted dynamic price for Product 3: $30.89"}
+```
 
-#Issues
-If you encounter any issues or have suggestions, please feel free to open an issue.
+## Interpretation
 
-#Happy predicting! 🚀
+The fitted value can differ from the price of an individual training row. The model treats product IDs as numbers and estimates a linear relationship. This makes the example useful for tracing inference from request to response. Its five artificial observations cannot establish demand elasticity, forecast accuracy or a production pricing policy.
+
+[Engineering portfolio](https://github.com/Unpapamericano/engineering-portfolio)
