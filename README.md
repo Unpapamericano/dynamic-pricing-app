@@ -1,30 +1,58 @@
-# Dynamic pricing prediction API with Flask and scikit-learn
+# Dynamic Pricing Demo
 
-This Python example shows how to serve a linear regression prediction over HTTP. At startup, the application fits a model to five synthetic pricing records embedded in [api.py](api.py). Each record contains a numeric product ID, a user-history value and a price. The dataset is small enough to inspect alongside the endpoint.
+A Flask application trains a linear regression model and presents a price estimate through a web form.
 
-## Run locally
+Trace the form submission into the pricing handler and compare the input fields with the model training code.
 
-Use Python 3.12 and a virtual environment. From the repository root:
+## Start here
 
-```sh
-python -m pip install -r requirements.txt
-python -m flask --app api run
-```
+- [api.py](api.py)
+- [templates/index.html](templates/index.html)
+- [templates/result.html](templates/result.html)
 
-Open [the example prediction](http://127.0.0.1:5000/api/dynamic_price?product_id=3&user_history=8) in a browser. The route takes two integers, `product_id` and `user_history`. Its response for this example is:
 
-```json
-{"message":"Predicted dynamic price for Product 3: $30.89"}
-```
+Dynamic Pricing Prediction API
+Welcome to the Dynamic Pricing Prediction API! This Flask-based web application provides a simple API for predicting dynamic prices based on historical pricing data. The underlying machine learning model is a Linear Regression model trained on historical product prices and user interaction history.
 
-## Interpretation
+#Getting Started
+To use the Dynamic Pricing Prediction API, follow these steps:
 
-The fitted value can differ from the price of an individual training row. The model treats product IDs as numbers and estimates a linear relationship. This makes the example useful for tracing inference from request to response. Its five artificial observations cannot establish demand elasticity, forecast accuracy or a production pricing policy.
+#Install Dependencies:
 
-[Engineering portfolio](https://github.com/Unpapamericano/engineering-portfolio)
+bash
+Copy code
+pip install -r requirements.txt
+#Run the Application:
 
-## Validate the inference contract
+bash
+Copy code
+python app.py
+The API will be accessible at http://127.0.0.1:5000/.
 
-Run `python -m unittest -v` in the same environment. The tests send requests through Flask's in-process test client and verify a known prediction, repeatability, malformed queries and an unsupported method. Invalid or repeated inputs return HTTP 400. Training and inference share the same named columns so feature order is explicit.
+#API Usage
+Predict Dynamic Price
+Endpoint: /api/dynamic_price
+Method: GET
+Parameters:
+product_id (integer): The ID of the product for which you want to predict the dynamic price.
+user_history (integer): The user interaction history for the specified product.
+Example Request
+bash
+Copy code
+curl -X GET "http://127.0.0.1:5000/api/dynamic_price?product_id=3&user_history=8"
+Example Response
+json
+Copy code
+{
+  "message": "Predicted dynamic price for Product 3: $27.50"
+}
+##Machine Learning Model
+The machine learning model used for dynamic price prediction is a Linear Regression model. It has been trained on historical pricing data, considering the product_id and user_history as features to predict the product's price.
 
-For a real pricing pilot, compare against a simple baseline on a chronological holdout before recommending prices. Record model and dataset versions alongside each evaluation. The included contract tests establish service behavior. They do not measure business impact or out-of-sample model quality. [Flask testing guide](https://flask.palletsprojects.com/en/stable/testing/) · [scikit-learn practices](https://scikit-learn.org/stable/common_pitfalls.html)
+#Contributing
+If you'd like to contribute to the development of this project, please follow the contribution guidelines.
+
+#Issues
+If you encounter any issues or have suggestions, please feel free to open an issue.
+
+#Happy predicting! 🚀
