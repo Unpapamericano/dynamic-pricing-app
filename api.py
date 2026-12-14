@@ -1,44 +1,42 @@
 from flask import Flask, jsonify, request
 import pandas as pd
 from sklearn.linear_model import LinearRegression
-import numpy as np
 
 app = Flask(__name__)
+FEATURES = ["product_id", "user_history"]
 
-# Dummy machine learning model for dynamic pricing
+
 def train_dynamic_pricing_model():
-    # Assuming 'data' is the historical pricing data
-    data = {
-        'product_id': [1, 2, 3, 4, 5],
-        'price': [20, 30, 25, 40, 35],
-        'user_history': [10, 5, 8, 12, 15]
-    }
+    records = pd.DataFrame({
+        "product_id": [1, 2, 3, 4, 5],
+        "price": [20, 30, 25, 40, 35],
+        "user_history": [10, 5, 8, 12, 15],
+    })
+    return LinearRegression().fit(records[FEATURES], records["price"])
 
-    df = pd.DataFrame(data)
-    X = df[['product_id', 'user_history']]
-    y = df['price']
-
-    model = LinearRegression()
-    model.fit(X, y)
-
-    return model
 
 dynamic_pricing_model = train_dynamic_pricing_model()
 
-@app.route('/api/dynamic_price', methods=['GET'])
+
+@app.get("/api/dynamic_price")
 def dynamic_price():
-    try:
-        product_id = int(request.args.get('product_id'))
-        user_history = int(request.args.get('user_history'))
+    values = {}
+    for feature in FEATURES:
+        raw = request.args.getlist(feature)
+        if len(raw) != 1:
+            return jsonify(error=f"Supply one integer for {feature}."), 400
+        try:
+            value = int(raw[0])
+        except ValueError:
+            return jsonify(error=f"Supply one integer for {feature}."), 400
+        if abs(value) > 2**53 - 1:
+            return jsonify(error=f"{feature} exceeds the supported integer range."), 400
+        values[feature] = value
 
-        # Make a dynamic price prediction
-        input_data = np.array([[product_id, user_history]])
-        predicted_price = dynamic_pricing_model.predict(input_data)[0]
+    inputs = pd.DataFrame([values], columns=FEATURES)
+    predicted_price = dynamic_pricing_model.predict(inputs)[0]
+    return jsonify(message=f"Predicted dynamic price for Product {values['product_id']}: ${predicted_price:.2f}")
 
-        return jsonify({'message': f'Predicted dynamic price for Product {product_id}: ${predicted_price:.2f}'})
-    except Exception as e:
-        return jsonify({'error': str(e)})
 
-if __name__ == '__main__':
-    app.run(debug=True)
-
+if __name__ == "__main__":
+    app.run()
